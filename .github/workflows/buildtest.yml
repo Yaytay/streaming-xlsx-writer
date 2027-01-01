@@ -11,7 +11,6 @@ on:
     
 permissions:
   contents: read
-  packages: write # needed by actions/delete-package-versions
 
 jobs:
   build:
@@ -62,16 +61,22 @@ jobs:
         fail_ci_if_error: true 
         verbose: true 
 
+    - name: Clean up settings.xml
+      run: |
+        rm "${HOME}/.m2/settings.xml"
+
+  cleanup:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
     - name: Tidy up old package versions
       uses: actions/delete-package-versions@v5
-      with: 
+      with:
         package-name: 'uk.co.spudsoft.xlsx-writer'
         package-type: maven
         min-versions-to-keep: 10
-        delete-only-pre-release-versions: "true" 
-                
-    - name: Clean up settings.xml
-      run: |
-        rm "${HOME}/.m2/settings.xml"        
-        
+        delete-only-pre-release-versions: "true"
 
