@@ -9,6 +9,10 @@ on:
   pull_request:
     branches: [ master ]
     
+permissions:
+  contents: read
+  packages: write # needed by actions/delete-package-versions
+
 jobs:
   build:
 
@@ -24,6 +28,7 @@ jobs:
       uses: actions/checkout@v7
       with:
         fetch-depth: 0
+        persist-credentials: false
         
     - name: Cache Maven packages
       uses: actions/cache@v6
@@ -40,7 +45,7 @@ jobs:
         cache: maven
 
     - name: Set up Maven
-      uses: stCarolas/setup-maven@v5
+      uses: stCarolas/setup-maven@d6af6abeda15e98926a57b5aa970a96bb37f97d1 # v5
       with:
         maven-version: 3.9.2
 
@@ -49,7 +54,7 @@ jobs:
         NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
       run: mvn -B clean install site --file pom.xml
 
-    - uses: codecov/codecov-action@v7.2.0
+    - uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
       with:
         token: ${{ secrets.CODECOV_TOKEN }} 
         files: target/site/jacoco/jacoco.xml 
